@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>هل تعرف يزن؟</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: #f2f2f2;
+    padding: 20px;
+    color: #333;
+  }
+  h1 {
+    text-align: center;
+    color: #222;
+  }
+  .container {
+    max-width: 600px;
+    margin: auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  label {
+    display: block;
+    margin: 12px 0 6px 0;
+    font-weight: bold;
+  }
+  input[type=text] {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+  .question {
+    margin-bottom: 15px;
+  }
+  .answers label {
+    display: block;
+    margin: 6px 0;
+  }
+  button {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  button:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+  }
+  .message {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 18px;
+    min-height: 40px;
+    color: #007bff;
+  }
+  .result {
+    font-size: 22px;
+    margin-top: 20px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>هل تعرف يزن؟</h1>
+  <div id="intro">
+    <label for="username">اكتب اسمك:</label>
+    <input type="text" id="username" placeholder="اسمك" />
+    <button id="startBtn">ابدأ الاختبار</button>
+  </div>
+  <div id="quiz" style="display:none;">
+    <div id="questionContainer">
+      <!-- السؤال والخيارات تظهر هنا -->
+    </div>
+    <div class="message" id="feedback"></div>
+    <button id="nextBtn" disabled>السؤال التالي</button>
+  </div>
+  <div id="result" style="display:none;">
+    <p class="result" id="scoreText"></p>
+    <button id="restartBtn">أعد المحاولة</button>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    q: "وش يحب الزري يزن يأكل إذا ما في أكل كثير؟",
+    options: ["رز", "خبز", "فول", "بيض"],
+    correctIndex: 3
+  },
+  {
+    q: "وش لون شعر يزن؟",
+    options: ["أسود", "بني", "أشقر", "أحمر"],
+    correctIndex: 0
+  },
+  {
+    q: "وش هواية يزن المفضلة؟",
+    options: ["كرة القدم", "القراءة", "الرسم", "السفر"],
+    correctIndex: 0
+  },
+  {
+    q: "أي لون يفضل يزن في ملابسه؟",
+    options: ["أحمر", "أزرق", "أسود", "أبيض"],
+    correctIndex: 2
+  },
+  {
+    q: "وش اسم مدينتك المفضلة عند يزن؟",
+    options: ["الرياض", "جدة", "الدمام", "المدينة"],
+    correctIndex: 0
+  },
+  {
+    q: "وش سيارة يزن المفضلة؟",
+    options: ["بنتلي", "مرسيدس", "أي شيء يمشي وفيه مكيف", "تويوتا"],
+    correctIndex: 2
+  },
+  {
+    q: "كم طول يزن؟",
+    options: ["160", "170", "180", "190"],
+    correctIndex: 1
+  },
+  {
+    q: "كم وزن يزن؟",
+    options: ["55", "60", "65", "70"],
+    correctIndex: 2
+  },
+  {
+    q: "من وين يزن؟",
+    options: ["السعودية", "لبنان معروف ما يحتاج", "مصر", "اليمن"],
+    correctIndex: 1
+  },
+  {
+    q: "من صديق يزن المفضل ها ها؟",
+    options: ["أحمد", "محمد", "دهشششششش", "فيصل"],
+    correctIndex: 2
+  },
+  {
+    q: "وش اسم أصغر أخ عند يزن ها انت كيف؟",
+    options: ["سعود", "نواف", "فيصل", "خالد"],
+    correctIndex: 1
+  },
+  {
+    q: "كم سم ها ها؟",
+    options: ["5", "7", "8", "10"],
+    correctIndex: 2
+  },
+  {
+    q: "وش أفضل آلة عزف عند يزن ها؟",
+    options: ["بيانو", "درامز", "جيتار", "كمان"],
+    correctIndex: 2
+  },
+  {
+    q: "وش أكثر شي يحبه يزن؟",
+    options: ["قدتك", "السفر", "الرياضة", "القراءة"],
+    correctIndex: 0
+  },
+  {
+    q: "هل يزن يحب القهوة؟",
+    options: ["نعم", "لا", "أحيانًا", "أوففففف معروففف"],
+    correctIndex: 3
+  }
+];
+
+const correctMessages = [
+  "إذا حاول صح.",
+  "ايوه يا ولدي.",
+  "يووو انت مره شي.",
+  "احوبببك.",
+  "ومن اذني ومن أذني.",
+  "ايوه يا شيخ.",
+  "ذا الكلام."
+];
+
+const wrongMessages = [
+  "أها طب طيب.",
+  "والله انت ماش.",
+  "لو امسكك.",
+  "عليه بس.",
+  "لا تمون."
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let username = "";
+
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+const restartBtn = document.getElementById("restartBtn");
+const questionContainer = document.getElementById("questionContainer");
+const feedback = document.getElementById("feedback");
+const intro = document.getElementById("intro");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result");
+const scoreText = document.getElementById("scoreText");
+
+startBtn.addEventListener("click", () => {
+  const nameInput = document.getElementById("username").value.trim();
+  if (nameInput === "") {
+    alert("يرجى كتابة اسمك قبل البدء");
+    return;
+  }
+  username = nameInput;
+  intro.style.display = "none";
+  quiz.style.display = "block";
+  currentQuestionIndex = 0;
+  score = 0;
+  showQuestion();
+});
+
+nextBtn.addEventListener("click", () => {
+  currentQuestionIndex++;
+  if (currentQuestionIndex < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+});
+
+restartBtn.addEventListener("click", () => {
+  intro.style.display = "block";
+  quiz.style.display = "none";
+  result.style.display = "none";
+  document.getElementById("username").value = "";
+  feedback.textContent = "";
+});
+
+function showQuestion() {
+  feedback.textContent = "";
+  nextBtn.disabled = true;
+  const q = questions[currentQuestionIndex];
+  let html = `<div class="question"><strong>السؤال ${currentQuestionIndex + 1}:</strong> ${q.q}</div><div class="answers">`;
+  q.options.forEach((option, idx) => {
+    html += `<label><input type="radio" name="answer" value="${idx}"> ${option}</label>`;
+  });
+  html += `</div>`;
+  questionContainer.innerHTML = html;
+  const answers = document.getElementsByName("answer");
+  answers.forEach(answer => {
+    answer.addEventListener("change", () => {
+      checkAnswer(parseInt(document.querySelector('input[name="answer"]:checked').value));
+    });
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = questions[currentQuestionIndex].correctIndex;
+  if (selected === correct) {
+    score++;
+    showMessage(true);
+  } else {
+    showMessage(false);
+  }
+  nextBtn.disabled = false;
+}
+
+function showMessage(isCorrect) {
+  const messages = isCorrect ? correctMessages : wrongMessages;
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+  feedback.textContent = msg;
+}
+
+function showResult() {
+  quiz.style.display = "none";
+  result.style.display = "block";
+  scoreText.textContent = `${username}، نتيجتك هي ${score} من ${questions.length}`;
+}
+</script>
+</body>
+</html>
